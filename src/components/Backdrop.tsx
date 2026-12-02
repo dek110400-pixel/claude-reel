@@ -3,7 +3,7 @@ import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { colors } from "../theme";
 
 /**
- * Global back layer: ivory paper with slow-drifting warm light and a dot grid.
+ * Global back layer (screen space): ivory paper with slow-drifting warm light.
  * It lives outside the scene sequences, so it never resets on a cut → the
  * background keeps moving through the whole spot (continuous depth layer).
  */
@@ -21,17 +21,6 @@ export const Backdrop: React.FC = () => {
             blob(860 + Math.cos(t * 0.35) * 110, 1300 + Math.sin(t * 0.45) * 140, 700, "rgba(196,98,63,0.11)"),
             blob(540 + Math.sin(t * 0.3) * 200, 1820, 520, "rgba(90,138,94,0.06)"),
           ].join(","),
-        }}
-      />
-      {/* dot grid drifting up: second, slower parallax plane */}
-      <AbsoluteFill
-        style={{
-          backgroundImage: "radial-gradient(rgba(31,30,29,0.10) 1.6px, transparent 1.8px)",
-          backgroundSize: "48px 48px",
-          backgroundPosition: `${Math.sin(t * 0.2) * 12}px ${-f * 0.6}px`,
-          opacity: 0.55,
-          maskImage: "radial-gradient(ellipse 80% 70% at 50% 45%, black 30%, transparent 80%)",
-          WebkitMaskImage: "radial-gradient(ellipse 80% 70% at 50% 45%, black 30%, transparent 80%)",
         }}
       />
     </AbsoluteFill>

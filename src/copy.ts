@@ -31,7 +31,7 @@ export const copy = {
   },
   sheets: {
     kpis: [
-      { label: "Sign-ups", value: 1280 },
+      { label: "Sign-ups", value: 1600 },
       { label: "Pre-orders", value: 342 },
       { label: "Press hits", value: 18 },
     ],
@@ -39,6 +39,7 @@ export const copy = {
   },
   research: {
     query: "What makes a launch work?",
+    lines: ["Great launches start early,", "tell one clear story,", "and follow up fast."],
     caption: ["Researches the web.", "*Cites* it."],
   },
   connectors: {
@@ -60,7 +61,7 @@ export const copy = {
   },
   outro: {
     wordmark: "Claude",
-    tagline: "Think it. Make it.",
+    tagline: ["Think it.", "Make it."],
     url: "claude.ai",
   },
 } as const;
