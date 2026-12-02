@@ -1,5 +1,6 @@
+import { useSceneFrame } from "../world/sceneFrame";
 import React from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill } from "remotion";
 import { lerp, sp } from "../anim";
 import { Caption } from "../components/Caption";
 import { ChatScreen } from "../components/ChatScreen";
@@ -17,7 +18,7 @@ export const phoneTilt = (globalF: number) => ({
 });
 
 export const S02Chat: React.FC = () => {
-  const frame = useCurrentFrame();
+  const frame = useSceneFrame();
   const enter = sp(frame, 0, "soft");
   const tilt = phoneTilt(frame + 60);
 

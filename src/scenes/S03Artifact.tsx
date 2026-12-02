@@ -1,9 +1,9 @@
+import { useSceneFrame } from "../world/sceneFrame";
 import React from "react";
-import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
+import { AbsoluteFill } from "remotion";
 import { lerp, mix, rand, sp } from "../anim";
 import { Caption } from "../components/Caption";
 import { CHAT, ChatScreen } from "../components/ChatScreen";
-import { Cursor } from "../components/Cursor";
 import { CodeIcon } from "../components/Icons";
 import { Phone, PHONE } from "../components/Phone";
 import { copy } from "../copy";
@@ -13,8 +13,10 @@ import { PHONE_POS, phoneTilt } from "./S02Chat";
 /** Final artifact window (canvas px). Shared with scene 4 for the match cut. */
 export const ARTIFACT = { left: 110, top: 300, width: 800, height: 860 } as const;
 
-const CLICKS = [44, 62]; // cursor clicks on "+ 1 day"
-const PLUS_BTN = { x: ARTIFACT.left + 590, y: ARTIFACT.top + 742 }; // centre of "+ 1 day"
+export const CLICKS = [44, 60]; // pointer clicks on "+ 1 day"
+export const PLUS_BTN = { x: ARTIFACT.left + 590, y: ARTIFACT.top + 742 }; // centre of "+ 1 day"
+/** The pointer grabs the window by its title bar and carries it to the next screen. */
+export const ARTIFACT_GRAB = { at: 74, dx: 330, dy: 80 } as const;
 
 /** One rolling number cell: old value slides up, new one comes from below. */
 const Roll: React.FC<{ from: number; to: number; p: number }> = ({ from, to, p }) => (
@@ -134,7 +136,7 @@ export const ArtifactWindow: React.FC<{ f: number; contentOpacity?: number }> = 
 };
 
 export const S03Artifact: React.FC = () => {
-  const frame = useCurrentFrame();
+  const frame = useSceneFrame();
   const grow = sp(frame, 2, "soft", 24);
 
   // phone recedes (continuing scene 2's tilt) while the card lifts off it
@@ -156,13 +158,8 @@ export const S03Artifact: React.FC = () => {
   };
   const drift = Math.sin(frame / 22) * 6; // keeps the window floating
 
-  // cursor path: enters bottom-right, reaches "+ 1 day", clicks twice
-  const cIn = sp(frame, 26, "soft", 18);
-  const cx = mix(1020, PLUS_BTN.x + 92, cIn) + Math.sin(frame / 7) * (frame > 46 && frame < 58 ? 3 : 0);
-  const cy = mix(1500, PLUS_BTN.y + 4, cIn) + drift;
-  const press = (c: number) => interpolate(frame, [c - 2, c, c + 3], [0, 1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const ripple = (c: number) => lerp(frame, [c, c + 12], [0, 1]);
-  const activeClick = frame < CLICKS[1] - 4 ? CLICKS[0] : CLICKS[1];
+  const grabbed = frame >= ARTIFACT_GRAB.at;
+  const lift = sp(frame, ARTIFACT_GRAB.at - 4, "snappy", 8);
 
   return (
     <AbsoluteFill>
@@ -191,9 +188,11 @@ export const S03Artifact: React.FC = () => {
         </div>
       </div>
 
-      {/* the card → artifact window */}
+      {/* the card → artifact window (hidden once the pointer carries it away) */}
       <div
         style={{
+          display: grabbed ? "none" : "block",
+          transform: `scale(${1 + lift * 0.03})`,
           position: "absolute",
           left: rect.left,
           top: rect.top + drift * grow,
@@ -244,7 +243,6 @@ export const S03Artifact: React.FC = () => {
         }),
       )}
 
-      {frame >= 24 ? <Cursor x={cx} y={cy} press={press(activeClick)} ripple={ripple(activeClick)} /> : null}
 
       <Caption lines={copy.artifact.caption} delay={12} />
     </AbsoluteFill>

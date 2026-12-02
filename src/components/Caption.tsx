@@ -1,5 +1,6 @@
+import { useSceneFrame } from "../world/sceneFrame";
 import React from "react";
-import { useCurrentFrame } from "remotion";
+
 import { sp } from "../anim";
 import { captionArea, colors, fonts, type, WORD_STAGGER } from "../theme";
 
@@ -30,7 +31,7 @@ export const Caption: React.FC<Props> = ({
   accent = colors.terracotta,
   size = type.caption,
 }) => {
-  const frame = useCurrentFrame();
+  const frame = useSceneFrame();
   let index = 0;
   return (
     <div
@@ -64,7 +65,7 @@ export const Caption: React.FC<Props> = ({
                   marginRight: "0.24em",
                   opacity: Math.min(1, p * 1.4),
                   transform: `translateY(${(1 - p) * 38}px)`,
-                  filter: `blur(${(1 - Math.min(1, p)) * 10}px)`,
+                  filter: p < 0.99 ? `blur(${(1 - Math.min(1, p)) * 10}px)` : undefined,
                   color: w.accent ? accent : undefined,
                   fontStyle: w.accent ? "italic" : "normal",
                 }}

@@ -1,5 +1,6 @@
+import { useSceneFrame } from "../world/sceneFrame";
 import React from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
+import { AbsoluteFill } from "remotion";
 import { blink, lerp, rand, sp } from "../anim";
 import { copy } from "../copy";
 import { colors, fonts, safe, type } from "../theme";
@@ -20,7 +21,9 @@ const firstAt = schedule(FIRST, 7, 11);
 const SELECT = 30; // select-all highlight
 const DELETE = 34; // text gone
 const secondAt = schedule(SECOND, 35, 51);
-const FLASH = 50;
+/** The pointer is born from the caret and clicks on "fix" → the flash. */
+export const HOOK = { spawn: 46, click: 50, fix: { x: 470, y: 792 }, caretEnd: { x: 880, y: 790 } } as const;
+const FLASH = HOOK.click;
 
 const TABS = 47; // the premio: count them.
 
@@ -81,7 +84,7 @@ const Caret: React.FC<{ frame: number }> = ({ frame }) => (
 );
 
 export const S01Hook: React.FC = () => {
-  const frame = useCurrentFrame();
+  const frame = useSceneFrame();
   const firstVisible = frame < DELETE;
   const secondStarted = frame >= DELETE;
   const caretOnly = frame < firstAt[0];
@@ -92,8 +95,8 @@ export const S01Hook: React.FC = () => {
   // flash: terracotta disk, then ivory disk, both from the caret area
   const flashA = sp(frame, FLASH, "snappy", 8);
   const flashB = sp(frame, FLASH + 4, "snappy", 6);
-  const originX = 560;
-  const originY = 980;
+  const originX = HOOK.fix.x;
+  const originY = HOOK.fix.y;
 
   return (
     <AbsoluteFill style={{ backgroundColor: colors.dark, overflow: "hidden" }}>
@@ -147,7 +150,7 @@ export const S01Hook: React.FC = () => {
           <Typed text={FIRST} at={firstAt} frame={frame} accentWords={["47"]} selected={frame >= SELECT} showCursor={frame < SELECT} />
         ) : null}
         {secondStarted ? (
-          <Typed text={SECOND} at={secondAt} frame={frame} accentWords={["fix"]} showCursor />
+          <Typed text={SECOND} at={secondAt} frame={frame} accentWords={["fix"]} showCursor={frame < HOOK.spawn} />
         ) : null}
       </div>
 

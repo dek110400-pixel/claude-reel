@@ -23,6 +23,7 @@ export const CHAT_T = {
   intro: 38,
   phases: [46, 54, 62],
   card: 70,
+  cardClick: 82, // the pointer taps the artifact card
 } as const;
 
 const PHASES = ["Phase 1 · Tease", "Phase 2 · Launch", "Phase 3 · Follow up"];
@@ -40,7 +41,7 @@ const StreamLine: React.FC<{ f: number; at: number; width: number; y: number }> 
         width: width * p,
         borderRadius: 9,
         background: `linear-gradient(90deg, ${colors.ui} 70%, rgba(217,119,87,0.35))`,
-        filter: `blur(${(1 - p) * 6}px)`,
+        filter: p < 0.99 ? `blur(${(1 - p) * 6}px)` : undefined,
         opacity: p > 0 ? 1 : 0,
       }}
     />
@@ -56,6 +57,7 @@ export const ChatScreen: React.FC<{ f: number; cardOpacity?: number }> = ({ f, c
   const bubble = sp(f, CHAT_T.send, "snappy");
   const intro = sp(f, CHAT_T.intro, "soft");
   const card = sp(f, CHAT_T.card, "snappy");
+  const tap = sp(f, CHAT_T.cardClick - 2, "snappy", 6) - sp(f, CHAT_T.cardClick + 2, "snappy", 8);
 
   return (
     <div style={{ position: "absolute", inset: 0, fontFamily: fonts.sans, color: colors.text }}>
@@ -105,7 +107,7 @@ export const ChatScreen: React.FC<{ f: number; cardOpacity?: number }> = ({ f, c
           fontSize: 30,
           lineHeight: 1.2,
           opacity: intro,
-          filter: `blur(${(1 - intro) * 8}px)`,
+          filter: intro < 0.99 ? `blur(${(1 - intro) * 8}px)` : undefined,
           transform: `translateY(${(1 - intro) * 14}px)`,
         }}
       >
@@ -128,7 +130,7 @@ export const ChatScreen: React.FC<{ f: number; cardOpacity?: number }> = ({ f, c
                 fontWeight: 600,
                 color: colors.clay,
                 opacity: p,
-                filter: `blur(${(1 - p) * 6}px)`,
+                filter: p < 0.99 ? `blur(${(1 - p) * 6}px)` : undefined,
               }}
             >
               {label}
@@ -148,7 +150,6 @@ export const ChatScreen: React.FC<{ f: number; cardOpacity?: number }> = ({ f, c
           width: CHAT.card.w,
           height: CHAT.card.h,
           borderRadius: radius,
-          background: colors.white,
           border: `2px solid ${colors.terracotta}`,
           boxShadow: "0 12px 30px rgba(217,119,87,0.18)",
           display: "flex",
@@ -156,7 +157,8 @@ export const ChatScreen: React.FC<{ f: number; cardOpacity?: number }> = ({ f, c
           gap: 22,
           padding: "0 26px",
           opacity: card * cardOpacity,
-          transform: `translateY(${(1 - card) * 30}px) scale(${0.94 + card * 0.06})`,
+          transform: `translateY(${(1 - card) * 30}px) scale(${0.94 + card * 0.06 - tap * 0.04})`,
+          background: tap > 0.05 ? "#FFF6F1" : colors.white,
         }}
       >
         <div
