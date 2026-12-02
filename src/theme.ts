@@ -94,7 +94,7 @@ export const SCENES = [
   { id: "07-connectors", label: "Apps", beats: 5, still: 46, slot: [0, 2], enter: "cut" },
   { id: "08-memory", label: "Memory", beats: 5, still: 56, slot: [1, 2], enter: "pan" },
   { id: "09-agent", label: "Agent", beats: 5, still: 52, slot: [1, 3], enter: "pan" },
-  { id: "10-voice", label: "Voice", beats: 4, still: 40, slot: [2, 3], enter: "pan" },
+  { id: "10-voice", label: "Voice", beats: 4, still: 26, slot: [2, 3], enter: "pan" },
   { id: "11-outro", label: "Outro", beats: 5, still: 70, slot: [1, 1], enter: "cut" },
 ] as const;
 
