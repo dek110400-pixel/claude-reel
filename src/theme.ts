@@ -78,34 +78,57 @@ export const WORD_STAGGER = 3;
 // ── Timeline ─────────────────────────────────────────────────────────────────
 /**
  * Scene lengths in beats (1 beat = 15 frames). Total must be 56 beats = 28 s.
- * `still` = frame inside the scene used for the CI control PNG (the "fullest" moment).
+ * still = frame inside the scene used for the CI control PNG (the "fullest" moment).
+ * slot  = [column, row] of the scene's screen in the WORLD grid (3 × 4 screens).
+ *         The camera travels between slots; the outro zooms out to show them all.
+ * enter = how the camera reaches this scene: "cut" (hidden by an action on screen)
+ *         or "pan" (the camera travels across the world, driven by the cursor).
  */
 export const SCENES = [
-  { id: "01-hook", label: "Hook", beats: 4, still: 46 },
-  { id: "02-chat", label: "Chat", beats: 6, still: 82 },
-  { id: "03-artifact", label: "Artifact", beats: 6, still: 76 },
-  { id: "04-docs-slides", label: "Docs", beats: 6, still: 80 },
-  { id: "05-sheets", label: "Sheets", beats: 5, still: 68 },
-  { id: "06-research", label: "Research", beats: 5, still: 66 },
-  { id: "07-connectors", label: "Apps", beats: 5, still: 62 },
-  { id: "08-memory", label: "Memory", beats: 5, still: 64 },
-  { id: "09-agent", label: "Agent", beats: 5, still: 64 },
-  { id: "10-voice", label: "Voice", beats: 4, still: 40 },
-  { id: "11-outro", label: "Outro", beats: 5, still: 70 },
+  { id: "01-hook", label: "Hook", beats: 4, still: 46, slot: [0, 0], enter: "cut" },
+  { id: "02-chat", label: "Chat", beats: 6, still: 84, slot: [1, 0], enter: "cut" },
+  { id: "03-artifact", label: "Artifact", beats: 6, still: 66, slot: [2, 0], enter: "cut" },
+  { id: "04-docs-slides", label: "Docs", beats: 6, still: 56, slot: [2, 1], enter: "pan" },
+  { id: "05-sheets", label: "Sheets", beats: 5, still: 54, slot: [1, 1], enter: "cut" },
+  { id: "06-research", label: "Research", beats: 5, still: 58, slot: [0, 1], enter: "pan" },
+  { id: "07-connectors", label: "Apps", beats: 5, still: 46, slot: [0, 2], enter: "cut" },
+  { id: "08-memory", label: "Memory", beats: 5, still: 56, slot: [1, 2], enter: "pan" },
+  { id: "09-agent", label: "Agent", beats: 5, still: 52, slot: [1, 3], enter: "pan" },
+  { id: "10-voice", label: "Voice", beats: 4, still: 40, slot: [2, 3], enter: "pan" },
+  { id: "11-outro", label: "Outro", beats: 5, still: 70, slot: [1, 1], enter: "cut" },
 ] as const;
 
 export type SceneId = (typeof SCENES)[number]["id"];
 
 /** Computed timing: start frame and duration (frames) for every scene. */
 export const TIMELINE = SCENES.reduce<
-  { id: SceneId; label: string; from: number; duration: number; still: number }[]
+  {
+    id: SceneId;
+    label: string;
+    from: number;
+    duration: number;
+    still: number;
+    slot: readonly [number, number];
+    enter: "cut" | "pan";
+  }[]
 >((acc, s) => {
   const from = acc.length ? acc[acc.length - 1].from + acc[acc.length - 1].duration : 0;
-  acc.push({ id: s.id, label: s.label, from, duration: s.beats * BEAT, still: s.still });
+  acc.push({ id: s.id, label: s.label, from, duration: s.beats * BEAT, still: s.still, slot: s.slot, enter: s.enter });
   return acc;
 }, []);
 
 export const DURATION_IN_FRAMES = TIMELINE.reduce((n, s) => n + s.duration, 0); // 840
 
+/** Start frame of a scene. */
+export const sceneStart = (id: SceneId) => TIMELINE.find((s) => s.id === id)!.from;
+
 /** Last frames held completely still so the Reel loops cleanly. */
 export const END_HOLD = 12;
+
+// ── World / camera ───────────────────────────────────────────────────────────
+/** Gap between screens in the world grid (px, world units). */
+export const WORLD_GAP = 200;
+export const WORLD_COLS = 3;
+export const WORLD_ROWS = 4;
+/** A camera pan lasts this many frames and lands exactly on the beat of the cut. */
+export const PAN_FRAMES = 14;
