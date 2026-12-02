@@ -1,0 +1,32 @@
+{
+  "name": "claude-reel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "28s vertical social spot for the Claude app, made with Remotion",
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio",
+    "bundle": "remotion bundle",
+    "render": "remotion render ClaudeReel out/claude-reel.mp4",
+    "stills:list": "tsx scripts/stills.ts",
+    "preview:dev": "vite --config preview/vite.config.ts",
+    "preview:build": "vite build --config preview/vite.config.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "@remotion/google-fonts": "4.0.548",
+    "@remotion/player": "4.0.548",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.2.0"
+  }
+}
